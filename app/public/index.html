@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudForge Guestbook</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    h1 { color: #2c3e50; }
+    form { margin: 20px 0; }
+    input, textarea { width: 100%; padding: 10px; margin: 10px 0; }
+    button { padding: 10px 20px; background: #3498db; color: white; border: none; cursor: pointer; }
+    .message { border-bottom: 1px solid #eee; padding: 15px 0; }
+  </style>
+</head>
+<body>
+  <h1>🌟 CloudForge Guestbook</h1>
+  <p>A simple full DevOps demo application</p>
+
+  <form id="messageForm">
+    <input type="text" id="name" placeholder="Your Name" required>
+    <textarea id="message" rows="4" placeholder="Write your message here..." required></textarea>
+    <button type="submit">Post Message</button>
+  </form>
+
+  <h2>Recent Messages</h2>
+  <div id="messages"></div>
+
+  <script>
+    const form = document.getElementById('messageForm');
+    const messagesDiv = document.getElementById('messages');
+
+    function loadMessages() {
+      fetch('/api/messages')
+        .then(res => res.json())
+        .then(data => {
+          messagesDiv.innerHTML = data.map(m => `
+            <div class="message">
+              <strong>${m.name}</strong> 
+              <small>(${m.timestamp})</small><br>
+              ${m.message}
+            </div>
+          `).join('');
+        });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const message = document.getElementById('message').value;
+
+      fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, message })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert('Message posted!');
+          form.reset();
+          loadMessages();
+        }
+      });
+    });
+
+    // Load messages when page loads
+    loadMessages();
+  </script>
+</body>
+</html>
